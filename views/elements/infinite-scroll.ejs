@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Infinite scroll container (loads 10 more items when you reach the bottom, up to 100)</h3>
+  <div class="scroll-box" id="scroll-box" data-testid="scroll-box">
+    <ul id="scroll-list" data-testid="scroll-list"></ul>
+    <p id="scroll-loading" data-testid="scroll-loading" class="muted hidden">Loading more...</p>
+    <p id="scroll-end" data-testid="scroll-end" class="muted hidden">You have reached the end</p>
+  </div>
+  <p class="result">Items loaded: <span id="item-count" data-testid="item-count">0</span></p>
+</div>
+
+<div class="card">
+  <h3>Scroll into view</h3>
+  <p class="muted">The button below is far down the page. Scroll to it (or use scrollIntoView) and click it.</p>
+  <div style="height: 1200px" class="spacer"></div>
+  <button class="btn" id="far-button" data-testid="far-button">You found me!</button>
+  <p class="result" id="far-result" data-testid="far-result"></p>
+</div>
+<script>
+  const box = document.getElementById('scroll-box');
+  const list = document.getElementById('scroll-list');
+  const loading = document.getElementById('scroll-loading');
+  let count = 0;
+  let busy = false;
+  function loadMore() {
+    if (busy || count >= 100) return;
+    busy = true;
+    loading.classList.remove('hidden');
+    setTimeout(() => {
+      for (let i = 0; i < 10; i++) {
+        const li = document.createElement('li');
+        li.className = 'scroll-item';
+        li.dataset.testid = 'scroll-item-' + ++count;
+        li.textContent = 'Item ' + count;
+        list.appendChild(li);
+      }
+      document.getElementById('item-count').textContent = count;
+      loading.classList.add('hidden');
+      if (count >= 100) document.getElementById('scroll-end').classList.remove('hidden');
+      busy = false;
+    }, 600);
+  }
+  box.addEventListener('scroll', () => {
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 20) loadMore();
+  });
+  loadMore();
+  document.getElementById('far-button').addEventListener('click', () =>
+    (document.getElementById('far-result').textContent = 'Button clicked after scrolling'));
+</script>
+<%- include('../partials/footer') %>

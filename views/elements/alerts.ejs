@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <table class="table action-table">
+    <tbody>
+      <tr><td>Click to see a simple alert</td><td><button class="btn" id="alertButton" data-testid="alertButton">Click me</button></td></tr>
+      <tr><td>Alert appears after 5 seconds</td><td><button class="btn" id="timerAlertButton" data-testid="timerAlertButton">Click me</button></td></tr>
+      <tr><td>Confirm box (OK / Cancel)</td><td><button class="btn" id="confirmButton" data-testid="confirmButton">Click me</button></td></tr>
+      <tr><td>Prompt box (enter text)</td><td><button class="btn" id="promptButton" data-testid="promptButton">Click me</button></td></tr>
+    </tbody>
+  </table>
+  <p class="result" id="confirmResult" data-testid="confirmResult"></p>
+  <p class="result" id="promptResult" data-testid="promptResult"></p>
+</div>
+<script>
+  document.getElementById('alertButton').addEventListener('click', () => alert('You clicked a button'));
+  document.getElementById('timerAlertButton').addEventListener('click', () =>
+    setTimeout(() => alert('This alert appeared after 5 seconds'), 5000));
+  document.getElementById('confirmButton').addEventListener('click', () => {
+    const ok = confirm('Do you confirm action?');
+    document.getElementById('confirmResult').textContent = 'You selected ' + (ok ? 'Ok' : 'Cancel');
+  });
+  document.getElementById('promptButton').addEventListener('click', () => {
+    const name = prompt('Please enter your name');
+    document.getElementById('promptResult').textContent = name ? 'You entered ' + name : 'You cancelled the prompt';
+  });
+</script>
+<%- include('../partials/footer') %>

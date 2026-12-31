@@ -1,0 +1,129 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="two-col">
+  <div class="card">
+    <h3>Dynamic ID</h3>
+    <p id="dynamic-<%= Math.random().toString(36).slice(2, 8) %>" class="dynamic-id-text" data-testid="dynamic-id-text">My id changes on every page load</p>
+  </div>
+
+  <div class="card">
+    <h3>Element appears after a delay</h3>
+    <button class="btn" id="start-delay" data-testid="start-delay">Start</button>
+    <div id="loading" data-testid="loading" class="spinner hidden">Loading...</div>
+    <div id="delayed-container" data-testid="delayed-container"></div>
+  </div>
+
+  <div class="card">
+    <h3>Element disappears</h3>
+    <p id="disappearing-text" data-testid="disappearing-text" class="badge">I will disappear in 5 seconds</p>
+  </div>
+
+  <div class="card">
+    <h3>Add / remove elements</h3>
+    <button class="btn" id="add-element" data-testid="add-element">Add Element</button>
+    <div id="elements-container" data-testid="elements-container" class="button-row"></div>
+  </div>
+
+  <div class="card">
+    <h3>Enable / disable input</h3>
+    <form id="input-example" class="button-row">
+      <input type="text" id="toggle-input" data-testid="toggle-input" disabled>
+      <button type="button" class="btn" id="toggle-input-btn" data-testid="toggle-input-btn">Enable</button>
+    </form>
+    <p class="result" id="toggle-input-message" data-testid="toggle-input-message"></p>
+  </div>
+
+  <div class="card">
+    <h3>Checkbox removed / added</h3>
+    <div id="checkbox-example">
+      <label class="choice" id="removable-checkbox-wrap"><input type="checkbox" id="removable-checkbox" data-testid="removable-checkbox"> A checkbox</label>
+    </div>
+    <button class="btn" id="toggle-checkbox-btn" data-testid="toggle-checkbox-btn">Remove</button>
+    <p class="result" id="checkbox-message" data-testid="checkbox-message"></p>
+  </div>
+
+  <div class="card">
+    <h3>AJAX data (3 second server delay)</h3>
+    <button class="btn" id="ajax-btn" data-testid="ajax-btn">Load data</button>
+    <p class="result" id="ajax-result" data-testid="ajax-result"></p>
+  </div>
+
+  <div class="card">
+    <h3>Random text change</h3>
+    <p class="result">Status: <span id="random-status" data-testid="random-status">Pending</span></p>
+    <button class="btn" id="random-btn" data-testid="random-btn">Process (1–4s)</button>
+  </div>
+</div>
+<script>
+  // Remove/re-add helpers deliberately recreate DOM nodes so stale-element references break.
+  document.getElementById('start-delay').addEventListener('click', function () {
+    this.classList.add('hidden');
+    document.getElementById('loading').classList.remove('hidden');
+    setTimeout(() => {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('delayed-container').innerHTML = '<h4 id="finish" data-testid="finish">Hello World!</h4>';
+    }, 5000);
+  });
+
+  setTimeout(() => document.getElementById('disappearing-text').remove(), 5000);
+
+  let added = 0;
+  document.getElementById('add-element').addEventListener('click', () => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-outline added-manually';
+    btn.textContent = 'Delete';
+    btn.dataset.testid = 'added-element-' + ++added;
+    btn.addEventListener('click', () => btn.remove());
+    document.getElementById('elements-container').appendChild(btn);
+  });
+
+  document.getElementById('toggle-input-btn').addEventListener('click', function () {
+    const input = document.getElementById('toggle-input');
+    const msg = document.getElementById('toggle-input-message');
+    this.disabled = true;
+    msg.textContent = 'Wait for it...';
+    setTimeout(() => {
+      input.disabled = !input.disabled;
+      this.textContent = input.disabled ? 'Enable' : 'Disable';
+      this.disabled = false;
+      msg.textContent = input.disabled ? "It's disabled!" : "It's enabled!";
+    }, 2000);
+  });
+
+  document.getElementById('toggle-checkbox-btn').addEventListener('click', function () {
+    const wrap = document.getElementById('checkbox-example');
+    const msg = document.getElementById('checkbox-message');
+    this.disabled = true;
+    msg.textContent = 'Wait for it...';
+    setTimeout(() => {
+      const exists = document.getElementById('removable-checkbox');
+      if (exists) {
+        wrap.innerHTML = '';
+        this.textContent = 'Add';
+        msg.textContent = "It's gone!";
+      } else {
+        wrap.innerHTML = '<label class="choice"><input type="checkbox" id="removable-checkbox" data-testid="removable-checkbox"> A checkbox</label>';
+        this.textContent = 'Remove';
+        msg.textContent = "It's back!";
+      }
+      this.disabled = false;
+    }, 2000);
+  });
+
+  document.getElementById('ajax-btn').addEventListener('click', async function () {
+    const out = document.getElementById('ajax-result');
+    this.disabled = true;
+    out.textContent = 'Loading...';
+    const res = await fetch('/api/delay?ms=3000');
+    const data = await res.json();
+    out.textContent = data.message;
+    this.disabled = false;
+  });
+
+  document.getElementById('random-btn').addEventListener('click', () => {
+    const status = document.getElementById('random-status');
+    status.textContent = 'Processing';
+    setTimeout(() => (status.textContent = 'Completed'), 1000 + Math.random() * 3000);
+  });
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<section class="hero">
+  <h1 id="page-title" data-testid="page-title">Automation Testing Practice</h1>
+  <p>A playground of real web elements for practising Selenium, Playwright, Cypress and WebdriverIO.
+    Every element has a stable <code>id</code> and <code>data-testid</code>, so you can practise
+    any locator strategy.</p>
+  <% if (!currentUser) { %>
+    <p class="hint">Demo account: <code>testuser@example.com</code> / <code>Test@1234</code>, or <a href="/signup">create your own</a>.</p>
+  <% } %>
+</section>
+
+<div class="card-grid">
+  <a class="card card-link" href="/login" id="card-login" data-testid="card-login">
+    <h3>Login</h3><p>Session-based login with validation and "remember me"</p>
+  </a>
+  <a class="card card-link" href="/signup" id="card-signup" data-testid="card-signup">
+    <h3>Sign Up</h3><p>Registration with server-side field validation</p>
+  </a>
+  <a class="card card-link" href="/dashboard" id="card-dashboard" data-testid="card-dashboard">
+    <h3>Dashboard</h3><p>Protected page that redirects to login when signed out</p>
+  </a>
+</div>
+
+<% sections.forEach(function (section) { %>
+  <h2 class="section-title accent-<%= section.name.toLowerCase() %>"><%= section.name %></h2>
+  <div class="card-grid accent-<%= section.name.toLowerCase() %>">
+    <% section.pages.forEach(function (p) { %>
+      <a class="card card-link" href="/elements/<%= p.slug %>" id="card-<%= p.slug %>" data-testid="card-<%= p.slug %>">
+        <h3><%= p.title %></h3><p><%= p.desc %></p>
+      </a>
+    <% }) %>
+  </div>
+<% }) %>
+<%- include('../partials/footer') %>

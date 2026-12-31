@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <form id="practice-form" data-testid="practice-form" novalidate>
+    <div class="row">
+      <div class="field">
+        <label for="pf-firstName">First Name *</label>
+        <input type="text" id="pf-firstName" name="firstName" data-testid="pf-firstName" required>
+      </div>
+      <div class="field">
+        <label for="pf-lastName">Last Name *</label>
+        <input type="text" id="pf-lastName" name="lastName" data-testid="pf-lastName" required>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="pf-email">Email</label>
+        <input type="email" id="pf-email" name="email" data-testid="pf-email">
+      </div>
+      <div class="field">
+        <label for="pf-mobile">Mobile * (10 digits)</label>
+        <input type="tel" id="pf-mobile" name="mobile" data-testid="pf-mobile" maxlength="10" required pattern="\d{10}">
+      </div>
+    </div>
+    <fieldset class="field">
+      <legend>Gender *</legend>
+      <% ['Male', 'Female', 'Other'].forEach(function (g) { %>
+        <label class="choice"><input type="radio" name="gender" value="<%= g %>" id="pf-gender-<%= g.toLowerCase() %>" data-testid="pf-gender-<%= g.toLowerCase() %>" required> <%= g %></label>
+      <% }) %>
+    </fieldset>
+    <div class="row">
+      <div class="field">
+        <label for="pf-dob">Date of Birth</label>
+        <input type="date" id="pf-dob" name="dob" data-testid="pf-dob">
+      </div>
+      <div class="field">
+        <label for="pf-state">State</label>
+        <select id="pf-state" name="state" data-testid="pf-state">
+          <option value="">Select state</option>
+          <option>Karnataka</option><option>Maharashtra</option><option>Delhi</option><option>Tamil Nadu</option>
+        </select>
+      </div>
+    </div>
+    <fieldset class="field">
+      <legend>Hobbies</legend>
+      <% ['Sports', 'Reading', 'Music'].forEach(function (h) { %>
+        <label class="choice"><input type="checkbox" name="hobbies" value="<%= h %>" id="pf-hobby-<%= h.toLowerCase() %>" data-testid="pf-hobby-<%= h.toLowerCase() %>"> <%= h %></label>
+      <% }) %>
+    </fieldset>
+    <div class="field">
+      <label for="pf-picture">Picture</label>
+      <input type="file" id="pf-picture" name="picture" data-testid="pf-picture" accept="image/*">
+    </div>
+    <div class="field">
+      <label for="pf-address">Current Address</label>
+      <textarea id="pf-address" name="address" data-testid="pf-address" rows="3"></textarea>
+    </div>
+    <button type="submit" class="btn" id="pf-submit" data-testid="pf-submit">Submit</button>
+    <button type="reset" class="btn btn-outline" id="pf-reset" data-testid="pf-reset">Reset</button>
+  </form>
+</div>
+
+<div class="modal-backdrop hidden" id="pf-modal" data-testid="pf-modal" role="dialog" aria-modal="true" aria-labelledby="pf-modal-title">
+  <div class="modal">
+    <h3 id="pf-modal-title" data-testid="pf-modal-title">Thanks for submitting the form</h3>
+    <table class="table" id="pf-summary" data-testid="pf-summary"><tbody></tbody></table>
+    <button type="button" class="btn" id="pf-close" data-testid="pf-close">Close</button>
+  </div>
+</div>
+<script>
+  const form = document.getElementById('practice-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
+    const data = new FormData(form);
+    const rows = [
+      ['Name', data.get('firstName') + ' ' + data.get('lastName')],
+      ['Email', data.get('email')],
+      ['Gender', data.get('gender')],
+      ['Mobile', data.get('mobile')],
+      ['Date of Birth', data.get('dob')],
+      ['Hobbies', data.getAll('hobbies').join(', ')],
+      ['Picture', data.get('picture')?.name],
+      ['Address', data.get('address')],
+      ['State', data.get('state')],
+    ];
+    const tbody = document.querySelector('#pf-summary tbody');
+    tbody.innerHTML = '';
+    rows.forEach(([label, value]) => {
+      const tr = tbody.insertRow();
+      tr.insertCell().textContent = label;
+      tr.insertCell().textContent = value || '';
+    });
+    document.getElementById('pf-modal').classList.remove('hidden');
+  });
+  form.addEventListener('reset', () => form.classList.remove('was-validated'));
+  document.getElementById('pf-close').addEventListener('click', () => document.getElementById('pf-modal').classList.add('hidden'));
+</script>
+<%- include('../partials/footer') %>

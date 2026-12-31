@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Images (check <code>naturalWidth</code> or the HTTP status of each src)</h3>
+  <div class="image-row">
+    <figure><img src="/images/valid-image.svg" alt="Valid image" id="valid-image" data-testid="valid-image" width="120" height="120"><figcaption>Valid image</figcaption></figure>
+    <figure><img src="/images/missing-image.png" alt="Broken image" id="broken-image-1" data-testid="broken-image-1" width="120" height="120"><figcaption>Broken image</figcaption></figure>
+    <figure><img src="/images/another-missing.jpg" alt="Broken image" id="broken-image-2" data-testid="broken-image-2" width="120" height="120"><figcaption>Broken image</figcaption></figure>
+  </div>
+</div>
+<div class="card">
+  <h3>Links (find which ones are broken)</h3>
+  <ul class="link-list">
+    <li><a href="/elements/buttons" id="valid-link" data-testid="valid-link">Valid link (200)</a></li>
+    <li><a href="/status/404" id="broken-link-404" data-testid="broken-link-404">Broken link (404)</a></li>
+    <li><a href="/status/500" id="broken-link-500" data-testid="broken-link-500">Broken link (500)</a></li>
+    <li><a href="/this-page-does-not-exist" id="broken-link-missing" data-testid="broken-link-missing">Missing page</a></li>
+  </ul>
+</div>
+<%- include('../partials/footer') %>

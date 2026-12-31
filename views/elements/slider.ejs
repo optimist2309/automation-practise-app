@@ -1,0 +1,65 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Range slider</h3>
+  <div class="slider-row">
+    <input type="range" id="slider" data-testid="slider" min="0" max="100" value="25">
+    <input type="text" id="slider-value" data-testid="slider-value" value="25" readonly class="slider-value">
+  </div>
+</div>
+
+<div class="card">
+  <h3>Progress bar</h3>
+  <div class="progress" id="progress" data-testid="progress">
+    <div class="progress-bar" id="progress-bar" data-testid="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div>
+  </div>
+  <div class="button-row">
+    <button class="btn" id="startStopButton" data-testid="startStopButton">Start</button>
+    <button class="btn btn-outline hidden" id="resetButton" data-testid="resetButton">Reset</button>
+  </div>
+  <p class="result" id="progress-status" data-testid="progress-status"></p>
+</div>
+<script>
+  const slider = document.getElementById('slider');
+  slider.addEventListener('input', () => (document.getElementById('slider-value').value = slider.value));
+
+  const bar = document.getElementById('progress-bar');
+  const startStop = document.getElementById('startStopButton');
+  const reset = document.getElementById('resetButton');
+  let value = 0;
+  let timer = null;
+  function setProgress(v) {
+    value = v;
+    bar.style.width = v + '%';
+    bar.textContent = v + '%';
+    bar.setAttribute('aria-valuenow', v);
+    bar.classList.toggle('complete', v === 100);
+  }
+  startStop.addEventListener('click', () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      startStop.textContent = 'Start';
+      return;
+    }
+    startStop.textContent = 'Stop';
+    timer = setInterval(() => {
+      setProgress(value + 1);
+      if (value >= 100) {
+        clearInterval(timer);
+        timer = null;
+        startStop.classList.add('hidden');
+        reset.classList.remove('hidden');
+        document.getElementById('progress-status').textContent = 'Process completed!';
+      }
+    }, 80);
+  });
+  reset.addEventListener('click', () => {
+    setProgress(0);
+    reset.classList.add('hidden');
+    startStop.classList.remove('hidden');
+    startStop.textContent = 'Start';
+    document.getElementById('progress-status').textContent = '';
+  });
+</script>
+<%- include('../partials/footer') %>

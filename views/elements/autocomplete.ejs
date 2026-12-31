@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="two-col">
+  <div class="card">
+    <h3>Custom auto-suggest</h3>
+    <div class="autocomplete">
+      <input type="text" id="country-input" data-testid="country-input" placeholder="Start typing a country..." autocomplete="off">
+      <ul class="suggestions hidden" id="suggestions" data-testid="suggestions"></ul>
+    </div>
+    <p class="result">Selected: <span id="autocomplete-result" data-testid="autocomplete-result">none</span></p>
+  </div>
+  <div class="card">
+    <h3>Native datalist</h3>
+    <input list="browsers" id="browser-input" data-testid="browser-input" placeholder="Choose a browser">
+    <datalist id="browsers">
+      <option value="Chrome"><option value="Firefox"><option value="Safari"><option value="Edge"><option value="Opera">
+    </datalist>
+  </div>
+</div>
+<script>
+  const countries = ['Argentina', 'Australia', 'Austria', 'Belgium', 'Brazil', 'Canada', 'China', 'Denmark', 'Egypt',
+    'Finland', 'France', 'Germany', 'Greece', 'India', 'Indonesia', 'Ireland', 'Italy', 'Japan', 'Kenya', 'Mexico',
+    'Netherlands', 'New Zealand', 'Nigeria', 'Norway', 'Portugal', 'Singapore', 'South Africa', 'Spain', 'Sweden',
+    'Switzerland', 'United Arab Emirates', 'United Kingdom', 'United States'];
+  const input = document.getElementById('country-input');
+  const list = document.getElementById('suggestions');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    list.innerHTML = '';
+    const matches = q ? countries.filter((c) => c.toLowerCase().includes(q)) : [];
+    matches.forEach((c) => {
+      const li = document.createElement('li');
+      li.textContent = c;
+      li.dataset.testid = 'suggestion-item';
+      li.className = 'suggestion-item';
+      list.appendChild(li);
+    });
+    list.classList.toggle('hidden', matches.length === 0);
+  });
+  list.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'LI') return;
+    input.value = e.target.textContent;
+    document.getElementById('autocomplete-result').textContent = e.target.textContent;
+    list.classList.add('hidden');
+  });
+</script>
+<%- include('../partials/footer') %>

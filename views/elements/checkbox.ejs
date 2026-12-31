@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Single checkbox</h3>
+  <label class="choice"><input type="checkbox" id="single-checkbox" data-testid="single-checkbox"> I am a single checkbox</label>
+  <label class="choice"><input type="checkbox" id="checked-checkbox" data-testid="checked-checkbox" checked> I am checked by default</label>
+  <label class="choice"><input type="checkbox" id="disabled-checkbox" data-testid="disabled-checkbox" disabled> I am disabled</label>
+</div>
+
+<div class="card">
+  <h3>Checkbox group (hobbies)</h3>
+  <label class="choice"><input type="checkbox" id="select-all" data-testid="select-all"> <strong>Select all</strong></label>
+  <div id="hobbies" data-testid="hobbies">
+    <% ['Reading', 'Sports', 'Music', 'Travel', 'Coding'].forEach(function (h) { const id = 'hobby-' + h.toLowerCase(); %>
+      <label class="choice"><input type="checkbox" class="hobby" name="hobby" value="<%= h %>" id="<%= id %>" data-testid="<%= id %>"> <%= h %></label>
+    <% }) %>
+  </div>
+  <p class="result">You have selected: <span id="checkbox-result" data-testid="checkbox-result">none</span></p>
+</div>
+
+<div class="card">
+  <h3>Custom-styled checkbox (hidden native input)</h3>
+  <label class="toggle" for="custom-toggle">
+    <input type="checkbox" id="custom-toggle" data-testid="custom-toggle">
+    <span class="toggle-track"></span>
+    <span id="toggle-state" data-testid="toggle-state">OFF</span>
+  </label>
+</div>
+<script>
+  const hobbies = Array.from(document.querySelectorAll('.hobby'));
+  const selectAll = document.getElementById('select-all');
+  function update() {
+    const selected = hobbies.filter((c) => c.checked).map((c) => c.value);
+    document.getElementById('checkbox-result').textContent = selected.length ? selected.join(', ') : 'none';
+    selectAll.checked = selected.length === hobbies.length;
+    selectAll.indeterminate = selected.length > 0 && selected.length < hobbies.length;
+  }
+  hobbies.forEach((c) => c.addEventListener('change', update));
+  selectAll.addEventListener('change', () => { hobbies.forEach((c) => (c.checked = selectAll.checked)); update(); });
+  document.getElementById('custom-toggle').addEventListener('change', function () {
+    document.getElementById('toggle-state').textContent = this.checked ? 'ON' : 'OFF';
+  });
+</script>
+<%- include('../partials/footer') %>

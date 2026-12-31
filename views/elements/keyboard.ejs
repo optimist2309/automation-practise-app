@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Key press detection</h3>
+  <input type="text" id="key-input" data-testid="key-input" placeholder="Press any key here">
+  <p class="result">You entered: <span id="key-result" data-testid="key-result">none</span></p>
+</div>
+
+<div class="card">
+  <h3>Copy &amp; paste (Ctrl/Cmd + A, C, V)</h3>
+  <div class="row">
+    <div class="field"><label for="source-text">Source</label><textarea id="source-text" data-testid="source-text" rows="3">Copy this text to the target box using keyboard shortcuts.</textarea></div>
+    <div class="field"><label for="target-text">Target</label><textarea id="target-text" data-testid="target-text" rows="3"></textarea></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Shortcut detection</h3>
+  <p class="muted">Focus anywhere on the page and press <kbd>Ctrl/Cmd + K</kbd>, <kbd>Shift + Enter</kbd> or <kbd>Alt + S</kbd>.</p>
+  <p class="result">Last shortcut: <span id="shortcut-result" data-testid="shortcut-result">none</span></p>
+</div>
+
+<div class="card">
+  <h3>Tab order</h3>
+  <div class="button-row">
+    <input type="text" id="tab-1" data-testid="tab-1" placeholder="First (Tab →)">
+    <input type="text" id="tab-2" data-testid="tab-2" placeholder="Second">
+    <input type="text" id="tab-3" data-testid="tab-3" placeholder="Third">
+  </div>
+  <p class="result">Focused: <span id="focus-result" data-testid="focus-result">none</span></p>
+</div>
+<script>
+  document.getElementById('key-input').addEventListener('keydown', (e) => {
+    document.getElementById('key-result').textContent = e.key === ' ' ? 'SPACE' : e.key.toUpperCase();
+  });
+  document.addEventListener('keydown', (e) => {
+    let combo = null;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') combo = 'Ctrl/Cmd + K';
+    else if (e.shiftKey && e.key === 'Enter') combo = 'Shift + Enter';
+    else if (e.altKey && e.code === 'KeyS') combo = 'Alt + S';
+    if (!combo) return;
+    e.preventDefault();
+    document.getElementById('shortcut-result').textContent = combo;
+  });
+  ['tab-1', 'tab-2', 'tab-3'].forEach((id) =>
+    document.getElementById(id).addEventListener('focus', () => (document.getElementById('focus-result').textContent = id)));
+</script>
+<%- include('../partials/footer') %>

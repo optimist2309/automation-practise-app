@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<%
+  const tabs = [
+    ['what', 'What', 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.'],
+    ['origin', 'Origin', 'Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in classical Latin literature.'],
+    ['use', 'Use', 'It is a long established fact that a reader will be distracted by the readable content of a page.'],
+  ];
+%>
+<div class="card">
+  <h3>Tabs</h3>
+  <div class="tabs" role="tablist" id="tabs" data-testid="tabs">
+    <% tabs.forEach(function (t, i) { %>
+      <button role="tab" class="tab <%= i === 0 ? 'active' : '' %>" id="tab-<%= t[0] %>" data-testid="tab-<%= t[0] %>" aria-selected="<%= i === 0 %>" aria-controls="panel-<%= t[0] %>"><%= t[1] %></button>
+    <% }) %>
+    <button role="tab" class="tab" id="tab-disabled" data-testid="tab-disabled" disabled>More (disabled)</button>
+  </div>
+  <% tabs.forEach(function (t, i) { %>
+    <div role="tabpanel" class="tab-panel <%= i === 0 ? '' : 'hidden' %>" id="panel-<%= t[0] %>" data-testid="panel-<%= t[0] %>" aria-labelledby="tab-<%= t[0] %>"><p><%= t[2] %></p></div>
+  <% }) %>
+</div>
+
+<div class="card">
+  <h3>Accordion</h3>
+  <div class="accordion" id="accordion" data-testid="accordion">
+    <% [['section1', 'What is test automation?', 'Using software to run tests, compare actual and expected results, and report outcomes automatically.'],
+        ['section2', 'Why use locators like data-testid?', 'They are stable, decoupled from styling and less likely to change when the UI is redesigned.'],
+        ['section3', 'What is an explicit wait?', 'A wait that polls for a specific condition (visible, clickable, text present) up to a timeout.']].forEach(function (s, i) { %>
+      <div class="accordion-item">
+        <button class="accordion-header" id="<%= s[0] %>-heading" data-testid="<%= s[0] %>-heading" aria-expanded="<%= i === 0 %>"><%= s[1] %></button>
+        <div class="accordion-body <%= i === 0 ? '' : 'hidden' %>" id="<%= s[0] %>-content" data-testid="<%= s[0] %>-content"><p><%= s[2] %></p></div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Native details / summary</h3>
+  <details id="details" data-testid="details">
+    <summary id="details-summary" data-testid="details-summary">Click to expand</summary>
+    <p id="details-content" data-testid="details-content">Hidden content revealed by the native &lt;details&gt; element.</p>
+  </details>
+</div>
+<script>
+  document.querySelectorAll('.tab:not([disabled])').forEach((tab) =>
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', false); });
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', true);
+      document.getElementById(tab.getAttribute('aria-controls')).classList.remove('hidden');
+    }));
+  document.querySelectorAll('.accordion-header').forEach((h) =>
+    h.addEventListener('click', () => {
+      const open = h.getAttribute('aria-expanded') === 'true';
+      h.setAttribute('aria-expanded', !open);
+      h.nextElementSibling.classList.toggle('hidden', open);
+    }));
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="two-col">
+  <div class="card">
+    <h3>Single select</h3>
+    <select id="single-select" data-testid="single-select">
+      <option value="">-- Select a color --</option>
+      <option value="red">Red</option>
+      <option value="green">Green</option>
+      <option value="blue">Blue</option>
+      <option value="yellow">Yellow</option>
+      <option value="purple" disabled>Purple (disabled)</option>
+    </select>
+    <p class="result">Selected: <span id="single-result" data-testid="single-result">none</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Multi select (hold Ctrl / Cmd)</h3>
+    <select id="multi-select" data-testid="multi-select" multiple size="5">
+      <option value="volvo">Volvo</option>
+      <option value="saab">Saab</option>
+      <option value="opel">Opel</option>
+      <option value="audi">Audi</option>
+      <option value="bmw">BMW</option>
+    </select>
+    <p class="result">Selected: <span id="multi-result" data-testid="multi-result">none</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Grouped options (optgroup)</h3>
+    <select id="grouped-select" data-testid="grouped-select">
+      <option value="">-- Select a language --</option>
+      <optgroup label="Frontend">
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
+      </optgroup>
+      <optgroup label="Backend">
+        <option value="java">Java</option>
+        <option value="python">Python</option>
+        <option value="csharp">C#</option>
+      </optgroup>
+    </select>
+    <p class="result">Selected: <span id="grouped-result" data-testid="grouped-result">none</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Custom dropdown (not a &lt;select&gt;)</h3>
+    <div class="custom-dropdown" id="custom-dropdown" data-testid="custom-dropdown">
+      <button type="button" class="custom-dropdown-toggle" id="custom-dropdown-toggle" data-testid="custom-dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">Select a framework ▾</button>
+      <ul class="custom-dropdown-menu hidden" id="custom-dropdown-menu" role="listbox" data-testid="custom-dropdown-menu">
+        <% ['Selenium', 'Playwright', 'Cypress', 'WebdriverIO', 'Puppeteer'].forEach(function (f) { %>
+          <li role="option" data-value="<%= f %>" id="option-<%= f.toLowerCase() %>" data-testid="option-<%= f.toLowerCase() %>"><%= f %></li>
+        <% }) %>
+      </ul>
+    </div>
+    <p class="result">Selected: <span id="custom-result" data-testid="custom-result">none</span></p>
+  </div>
+</div>
+<script>
+  function bindSelect(id, resultId) {
+    const sel = document.getElementById(id);
+    sel.addEventListener('change', () => {
+      const values = Array.from(sel.selectedOptions).map((o) => o.text).filter((t) => !t.startsWith('--'));
+      document.getElementById(resultId).textContent = values.length ? values.join(', ') : 'none';
+    });
+  }
+  bindSelect('single-select', 'single-result');
+  bindSelect('multi-select', 'multi-result');
+  bindSelect('grouped-select', 'grouped-result');
+
+  const toggle = document.getElementById('custom-dropdown-toggle');
+  const menu = document.getElementById('custom-dropdown-menu');
+  toggle.addEventListener('click', () => {
+    const open = menu.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', open);
+  });
+  menu.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    toggle.textContent = li.dataset.value + ' ▾';
+    document.getElementById('custom-result').textContent = li.dataset.value;
+    menu.classList.add('hidden');
+    toggle.setAttribute('aria-expanded', false);
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#custom-dropdown')) menu.classList.add('hidden');
+  });
+</script>
+<%- include('../partials/footer') %>

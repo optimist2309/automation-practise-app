@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <div class="button-row">
+    <button class="btn" id="tabButton" data-testid="tabButton">New Tab</button>
+    <button class="btn" id="windowButton" data-testid="windowButton">New Window</button>
+    <button class="btn" id="messageWindowButton" data-testid="messageWindowButton">New Window Message</button>
+    <button class="btn" id="multipleTabsButton" data-testid="multipleTabsButton">Open 3 Tabs</button>
+  </div>
+  <p class="muted">Practise switching between window handles and returning to the original window.</p>
+</div>
+<script>
+  document.getElementById('tabButton').addEventListener('click', () => window.open('/sample', '_blank'));
+  document.getElementById('windowButton').addEventListener('click', () =>
+    window.open('/sample', 'sampleWindow', 'width=600,height=400'));
+  document.getElementById('messageWindowButton').addEventListener('click', () => {
+    const w = window.open('', 'messageWindow', 'width=500,height=250');
+    w.document.body.innerHTML = '<p id="message">Knowledge increases by sharing but not by saving. Please share this website with your friends and in your organization.</p>';
+  });
+  document.getElementById('multipleTabsButton').addEventListener('click', () => {
+    ['/sample', '/elements/buttons', '/elements/links'].forEach((url) => window.open(url, '_blank'));
+  });
+</script>
+<%- include('../partials/footer') %>

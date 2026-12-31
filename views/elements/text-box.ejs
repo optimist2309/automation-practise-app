@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="two-col">
+  <div class="card">
+    <form id="text-box-form" data-testid="text-box-form">
+      <div class="field">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" name="fullName" data-testid="fullName" placeholder="John Doe">
+      </div>
+      <div class="field">
+        <label for="userEmail">Email</label>
+        <input type="email" id="userEmail" name="userEmail" data-testid="userEmail" placeholder="name@example.com">
+        <span class="field-error hidden" id="userEmail-error" data-testid="userEmail-error">Enter a valid email</span>
+      </div>
+      <div class="field">
+        <label for="userPassword">Password</label>
+        <input type="password" id="userPassword" name="userPassword" data-testid="userPassword" placeholder="Password">
+      </div>
+      <div class="field">
+        <label for="age">Age</label>
+        <input type="number" id="age" name="age" data-testid="age" min="1" max="120" placeholder="25">
+      </div>
+      <div class="field">
+        <label for="currentAddress">Current Address</label>
+        <textarea id="currentAddress" name="currentAddress" data-testid="currentAddress" rows="3" placeholder="Current address"></textarea>
+      </div>
+      <div class="field">
+        <label for="permanentAddress">Permanent Address</label>
+        <textarea id="permanentAddress" name="permanentAddress" data-testid="permanentAddress" rows="3" placeholder="Permanent address"></textarea>
+      </div>
+      <div class="field">
+        <label for="readonlyField">Read-only field</label>
+        <input type="text" id="readonlyField" data-testid="readonlyField" value="You cannot edit me" readonly>
+      </div>
+      <div class="field">
+        <label for="disabledField">Disabled field</label>
+        <input type="text" id="disabledField" data-testid="disabledField" value="I am disabled" disabled>
+      </div>
+      <div class="field">
+        <label for="prefilledField">Pre-filled field (clear me)</label>
+        <input type="text" id="prefilledField" data-testid="prefilledField" value="Clear this text">
+      </div>
+      <div class="field">
+        <label for="charCounter">Max 20 characters</label>
+        <input type="text" id="charCounter" data-testid="charCounter" maxlength="20">
+        <small id="charCount" data-testid="charCount">0 / 20</small>
+      </div>
+      <button type="submit" class="btn" id="submit" data-testid="submit">Submit</button>
+    </form>
+  </div>
+  <div class="card output" id="output" data-testid="output">
+    <h3>Output</h3>
+    <p class="muted">Submitted values appear here.</p>
+  </div>
+</div>
+<script>
+  document.getElementById('charCounter').addEventListener('input', function () {
+    document.getElementById('charCount').textContent = this.value.length + ' / 20';
+  });
+  document.getElementById('text-box-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const email = document.getElementById('userEmail');
+    const emailErr = document.getElementById('userEmail-error');
+    const emailOk = !email.value || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value);
+    email.classList.toggle('invalid', !emailOk);
+    emailErr.classList.toggle('hidden', emailOk);
+    if (!emailOk) return;
+    const fields = [['name', 'fullName', 'Name'], ['email', 'userEmail', 'Email'], ['age', 'age', 'Age'],
+      ['currentAddress', 'currentAddress', 'Current Address'], ['permanentAddress', 'permanentAddress', 'Permanent Address']];
+    const out = document.getElementById('output');
+    out.innerHTML = '<h3>Output</h3>';
+    fields.forEach(([key, id, label]) => {
+      const value = document.getElementById(id).value;
+      if (!value) return;
+      const p = document.createElement('p');
+      p.id = 'output-' + key;
+      p.dataset.testid = 'output-' + key;
+      p.textContent = label + ': ' + value;
+      out.appendChild(p);
+    });
+  });
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Hover menu</h3>
+  <nav class="hover-menu" id="hover-menu" data-testid="hover-menu">
+    <div class="menu-item" id="menu-products" data-testid="menu-products">Products ▾
+      <ul class="submenu">
+        <li><a href="#" id="sub-laptops" data-testid="sub-laptops">Laptops</a></li>
+        <li class="has-sub"><a href="#" id="sub-phones" data-testid="sub-phones">Phones ▸</a>
+          <ul class="submenu nested">
+            <li><a href="#" id="sub-android" data-testid="sub-android">Android</a></li>
+            <li><a href="#" id="sub-ios" data-testid="sub-ios">iOS</a></li>
+          </ul>
+        </li>
+        <li><a href="#" id="sub-tablets" data-testid="sub-tablets">Tablets</a></li>
+      </ul>
+    </div>
+    <div class="menu-item" id="menu-services" data-testid="menu-services">Services ▾
+      <ul class="submenu">
+        <li><a href="#" id="sub-support" data-testid="sub-support">Support</a></li>
+        <li><a href="#" id="sub-training" data-testid="sub-training">Training</a></li>
+      </ul>
+    </div>
+  </nav>
+  <p class="result">Clicked: <span id="menu-result" data-testid="menu-result">none</span></p>
+</div>
+
+<div class="card">
+  <h3>Tooltips</h3>
+  <div class="button-row">
+    <button class="btn has-tooltip" id="tooltip-btn" data-testid="tooltip-btn" data-tooltip="You hovered over the button">Hover me</button>
+    <input type="text" class="has-tooltip" id="tooltip-input" data-testid="tooltip-input" data-tooltip="You hovered over the text field" placeholder="Hover me too">
+    <span title="Native title tooltip" id="title-tooltip" data-testid="title-tooltip" class="underline">Native title attribute</span>
+  </div>
+  <div class="tooltip hidden" id="tooltip" role="tooltip" data-testid="tooltip"></div>
+</div>
+
+<div class="card">
+  <h3>Hover to reveal</h3>
+  <div class="figure-grid">
+    <% [1, 2, 3].forEach(function (n) { %>
+      <div class="figure" id="figure-<%= n %>" data-testid="figure-<%= n %>">
+        <div class="avatar">👤</div>
+        <div class="figcaption" data-testid="figcaption-<%= n %>"><p>name: user<%= n %></p><a href="#" id="view-profile-<%= n %>">View profile</a></div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.submenu a').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('menu-result').textContent = a.textContent.replace(/[▸▾]/g, '').trim();
+  }));
+  const tip = document.getElementById('tooltip');
+  document.querySelectorAll('.has-tooltip').forEach((el) => {
+    el.addEventListener('mouseenter', () => {
+      const r = el.getBoundingClientRect();
+      tip.textContent = el.dataset.tooltip;
+      tip.style.left = r.left + window.scrollX + 'px';
+      tip.style.top = r.bottom + window.scrollY + 6 + 'px';
+      tip.classList.remove('hidden');
+    });
+    el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+  });
+</script>
+<%- include('../partials/footer') %>

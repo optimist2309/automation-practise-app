@@ -1,0 +1,156 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Static table</h3>
+  <table class="table" id="static-table" data-testid="static-table">
+    <thead><tr><th>Company</th><th>Contact</th><th>Country</th></tr></thead>
+    <tbody>
+      <tr><td>Alfreds Futterkiste</td><td>Maria Anders</td><td>Germany</td></tr>
+      <tr><td>Centro comercial Moctezuma</td><td>Francisco Chang</td><td>Mexico</td></tr>
+      <tr><td>Ernst Handel</td><td>Roland Mendel</td><td>Austria</td></tr>
+      <tr><td>Island Trading</td><td>Helen Bennett</td><td>UK</td></tr>
+      <tr><td>Laughing Bacchus Winecellars</td><td>Yoshi Tannamuri</td><td>Canada</td></tr>
+      <tr><td>Magazzini Alimentari Riuniti</td><td>Giovanni Rovelli</td><td>Italy</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Dynamic table (search, sort, paginate, add, edit, delete)</h3>
+  <div class="table-toolbar">
+    <button class="btn" id="addNewRecordButton" data-testid="addNewRecordButton">Add</button>
+    <input type="search" id="searchBox" data-testid="searchBox" placeholder="Type to search">
+  </div>
+  <table class="table sortable-table" id="employee-table" data-testid="employee-table">
+    <thead>
+      <tr>
+        <th data-key="firstName">First Name</th><th data-key="lastName">Last Name</th><th data-key="age">Age</th>
+        <th data-key="email">Email</th><th data-key="salary">Salary</th><th data-key="department">Department</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="employee-tbody"></tbody>
+  </table>
+  <div class="pagination">
+    <button class="btn btn-small btn-outline" id="prevPage" data-testid="prevPage">Previous</button>
+    <span>Page <span id="currentPage" data-testid="currentPage">1</span> of <span id="totalPages" data-testid="totalPages">1</span></span>
+    <button class="btn btn-small btn-outline" id="nextPage" data-testid="nextPage">Next</button>
+    <select id="pageSize" data-testid="pageSize">
+      <option value="5" selected>5 rows</option><option value="10">10 rows</option><option value="20">20 rows</option>
+    </select>
+    <span class="muted"><span id="rowCount" data-testid="rowCount">0</span> records</span>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="registration-modal" data-testid="registration-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="registration-title">Registration Form</h3>
+    <form id="registration-form" data-testid="registration-form" novalidate>
+      <% [['firstName', 'First Name', 'text'], ['lastName', 'Last Name', 'text'], ['userEmail', 'Email', 'email'], ['age', 'Age', 'number'], ['salary', 'Salary', 'number'], ['department', 'Department', 'text']].forEach(function (f) { %>
+        <div class="field">
+          <label for="reg-<%= f[0] %>"><%= f[1] %></label>
+          <input type="<%= f[2] %>" id="reg-<%= f[0] %>" name="<%= f[0] %>" data-testid="reg-<%= f[0] %>" required>
+        </div>
+      <% }) %>
+      <button type="submit" class="btn" id="reg-submit" data-testid="reg-submit">Submit</button>
+      <button type="button" class="btn btn-outline" id="reg-cancel" data-testid="reg-cancel">Cancel</button>
+    </form>
+  </div>
+</div>
+<script>
+  let employees = [
+    { firstName: 'Cierra', lastName: 'Vega', age: 39, email: 'cierra@example.com', salary: 10000, department: 'Insurance' },
+    { firstName: 'Alden', lastName: 'Cantrell', age: 45, email: 'alden@example.com', salary: 12000, department: 'Compliance' },
+    { firstName: 'Kierra', lastName: 'Gentry', age: 29, email: 'kierra@example.com', salary: 2000, department: 'Legal' },
+    { firstName: 'Ravi', lastName: 'Kumar', age: 31, email: 'ravi@example.com', salary: 8500, department: 'QA' },
+    { firstName: 'Priya', lastName: 'Sharma', age: 27, email: 'priya@example.com', salary: 9000, department: 'Engineering' },
+    { firstName: 'John', lastName: 'Smith', age: 52, email: 'john@example.com', salary: 15000, department: 'Management' },
+    { firstName: 'Mei', lastName: 'Chen', age: 34, email: 'mei@example.com', salary: 11000, department: 'Engineering' },
+    { firstName: 'Lucas', lastName: 'Silva', age: 41, email: 'lucas@example.com', salary: 7000, department: 'Sales' },
+  ].map((e, i) => ({ id: i + 1, ...e }));
+  let nextId = employees.length + 1;
+  let page = 1;
+  let sortKey = null;
+  let sortDir = 1;
+  let editingId = null;
+
+  const tbody = document.getElementById('employee-tbody');
+  const pageSizeEl = document.getElementById('pageSize');
+  const searchEl = document.getElementById('searchBox');
+
+  function visibleRows() {
+    const q = searchEl.value.trim().toLowerCase();
+    let rows = employees.filter((e) => !q || Object.values(e).some((v) => String(v).toLowerCase().includes(q)));
+    if (sortKey) rows = rows.slice().sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
+    return rows;
+  }
+
+  function render() {
+    const rows = visibleRows();
+    const size = Number(pageSizeEl.value);
+    const pages = Math.max(1, Math.ceil(rows.length / size));
+    page = Math.min(page, pages);
+    tbody.innerHTML = '';
+    rows.slice((page - 1) * size, page * size).forEach((e) => {
+      const tr = tbody.insertRow();
+      tr.dataset.testid = 'row-' + e.id;
+      ['firstName', 'lastName', 'age', 'email', 'salary', 'department'].forEach((k) => (tr.insertCell().textContent = e[k]));
+      const actions = tr.insertCell();
+      actions.innerHTML =
+        '<button class="icon-btn" id="edit-record-' + e.id + '" data-testid="edit-record-' + e.id + '" title="Edit">✏️</button>' +
+        '<button class="icon-btn" id="delete-record-' + e.id + '" data-testid="delete-record-' + e.id + '" title="Delete">🗑️</button>';
+      actions.children[0].addEventListener('click', () => openForm(e));
+      actions.children[1].addEventListener('click', () => { employees = employees.filter((x) => x.id !== e.id); render(); });
+    });
+    if (!rows.length) tbody.innerHTML = '<tr><td colspan="7" id="no-rows" data-testid="no-rows" class="muted">No rows found</td></tr>';
+    document.getElementById('currentPage').textContent = page;
+    document.getElementById('totalPages').textContent = pages;
+    document.getElementById('rowCount').textContent = rows.length;
+    document.getElementById('prevPage').disabled = page <= 1;
+    document.getElementById('nextPage').disabled = page >= pages;
+    document.querySelectorAll('#employee-table th[data-key]').forEach((th) => {
+      th.classList.toggle('sorted-asc', th.dataset.key === sortKey && sortDir === 1);
+      th.classList.toggle('sorted-desc', th.dataset.key === sortKey && sortDir === -1);
+    });
+  }
+
+  const modal = document.getElementById('registration-modal');
+  const form = document.getElementById('registration-form');
+  function openForm(emp) {
+    editingId = emp ? emp.id : null;
+    form.reset();
+    form.classList.remove('was-validated');
+    if (emp) {
+      ['firstName', 'lastName', 'age', 'salary', 'department'].forEach((k) => (form.elements[k].value = emp[k]));
+      form.elements.userEmail.value = emp.email;
+    }
+    modal.classList.remove('hidden');
+  }
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
+    const f = form.elements;
+    const record = {
+      firstName: f.firstName.value.trim(), lastName: f.lastName.value.trim(), age: Number(f.age.value),
+      email: f.userEmail.value.trim(), salary: Number(f.salary.value), department: f.department.value.trim(),
+    };
+    if (editingId) employees = employees.map((e) => (e.id === editingId ? { ...e, ...record } : e));
+    else employees.push({ id: nextId++, ...record });
+    modal.classList.add('hidden');
+    render();
+  });
+  document.getElementById('reg-cancel').addEventListener('click', () => modal.classList.add('hidden'));
+  document.getElementById('addNewRecordButton').addEventListener('click', () => openForm(null));
+  searchEl.addEventListener('input', () => { page = 1; render(); });
+  pageSizeEl.addEventListener('change', () => { page = 1; render(); });
+  document.getElementById('prevPage').addEventListener('click', () => { page--; render(); });
+  document.getElementById('nextPage').addEventListener('click', () => { page++; render(); });
+  document.querySelectorAll('#employee-table th[data-key]').forEach((th) =>
+    th.addEventListener('click', () => {
+      sortDir = sortKey === th.dataset.key ? -sortDir : 1;
+      sortKey = th.dataset.key;
+      render();
+    }));
+  render();
+</script>
+<%- include('../partials/footer') %>

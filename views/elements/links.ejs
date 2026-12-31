@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Navigation links</h3>
+  <ul class="link-list">
+    <li><a href="/" id="simpleLink" data-testid="simpleLink">Home (same tab)</a></li>
+    <li><a href="/sample" target="_blank" rel="noopener" id="newTabLink" data-testid="newTabLink">Open sample page in new tab</a></li>
+    <li><a href="/elements/buttons" id="partialLinkText" data-testid="partialLinkText">Go to the Buttons practice page</a></li>
+    <li><a href="#bottom" id="anchorLink" data-testid="anchorLink">Jump to bottom of page</a></li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Links that send an API call (watch the response)</h3>
+  <ul class="link-list">
+    <% [[200, 'ok'], [201, 'created'], [204, 'no-content'], [301, 'moved'], [400, 'bad-request'], [401, 'unauthorized'], [403, 'forbidden'], [404, 'not-found'], [500, 'server-error']].forEach(function (s) { %>
+      <li><a href="#" class="api-link" data-status="<%= s[0] %>" id="<%= s[1] %>" data-testid="<%= s[1] %>"><%= s[1].replace('-', ' ') %> (<%= s[0] %>)</a></li>
+    <% }) %>
+  </ul>
+  <p class="result" id="linkResponse" data-testid="linkResponse"></p>
+</div>
+
+<div class="card">
+  <h3>Status code pages (navigate directly)</h3>
+  <ul class="link-list">
+    <% [200, 301, 404, 500].forEach(function (code) { %>
+      <li><a href="/status/<%= code %>" id="status-<%= code %>" data-testid="status-<%= code %>">/status/<%= code %></a></li>
+    <% }) %>
+  </ul>
+</div>
+<p id="bottom" data-testid="bottom">You reached the bottom of the page.</p>
+<script>
+  document.querySelectorAll('.api-link').forEach((a) =>
+    a.addEventListener('click', async (e) => {
+      e.preventDefault();
+      // redirect: 'manual' lets the 301 show as a redirect instead of being silently followed.
+      const res = await fetch('/status/' + a.dataset.status, { redirect: 'manual' });
+      const status = res.type === 'opaqueredirect' ? a.dataset.status : res.status;
+      document.getElementById('linkResponse').textContent =
+        'Link has responded with status ' + status + ' and status text ' + (res.statusText || a.textContent.split(' (')[0]);
+    }));
+</script>
+<%- include('../partials/footer') %>

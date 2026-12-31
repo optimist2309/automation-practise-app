@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Do you like the site?</h3>
+  <label class="choice"><input type="radio" name="impression" value="Yes" id="yesRadio" data-testid="yesRadio"> Yes</label>
+  <label class="choice"><input type="radio" name="impression" value="Impressive" id="impressiveRadio" data-testid="impressiveRadio"> Impressive</label>
+  <label class="choice"><input type="radio" name="impression" value="No" id="noRadio" data-testid="noRadio" disabled> No (disabled)</label>
+  <p class="result">You selected: <span id="radio-result" data-testid="radio-result">nothing</span></p>
+</div>
+
+<div class="card">
+  <h3>Select your experience level</h3>
+  <% ['Beginner', 'Intermediate', 'Expert'].forEach(function (lvl, i) { const id = 'level-' + lvl.toLowerCase(); %>
+    <label class="choice"><input type="radio" name="level" value="<%= lvl %>" id="<%= id %>" data-testid="<%= id %>" <%= i === 0 ? 'checked' : '' %>> <%= lvl %></label>
+  <% }) %>
+  <p class="result">Level: <span id="level-result" data-testid="level-result">Beginner</span></p>
+</div>
+<script>
+  document.querySelectorAll('input[name="impression"]').forEach((r) =>
+    r.addEventListener('change', () => (document.getElementById('radio-result').textContent = r.value)));
+  document.querySelectorAll('input[name="level"]').forEach((r) =>
+    r.addEventListener('change', () => (document.getElementById('level-result').textContent = r.value)));
+</script>
+<%- include('../partials/footer') %>

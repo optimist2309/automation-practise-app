@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Custom context menu</h3>
+  <div class="drop-zone context-area" id="context-area" data-testid="context-area" tabindex="0" aria-haspopup="menu" aria-controls="context-menu">Right-click anywhere in this box</div>
+  <p class="result">Selected: <span id="context-result" data-testid="context-result">none</span></p>
+  <p class="hint">Close the menu with <kbd>Esc</kbd> or by clicking outside it.</p>
+</div>
+
+<div class="context-menu hidden" id="context-menu" data-testid="context-menu" role="menu" aria-label="Actions">
+  <% ['Edit', 'Copy', 'Paste', 'Delete'].forEach(function (name) { %>
+    <button type="button" role="menuitem" id="context-<%= name.toLowerCase() %>" data-testid="context-<%= name.toLowerCase() %>"><%= name %></button>
+  <% }) %>
+  <button type="button" role="menuitem" id="context-properties" data-testid="context-properties" disabled>Properties</button>
+</div>
+<script>
+  const area = document.getElementById('context-area');
+  const menu = document.getElementById('context-menu');
+  const items = [...menu.querySelectorAll('button:not(:disabled)')];
+  const isOpen = () => !menu.classList.contains('hidden');
+  const closeMenu = () => menu.classList.add('hidden');
+
+  area.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    menu.classList.remove('hidden');
+    // Open at the cursor, but keep the whole menu inside the viewport.
+    const maxX = document.documentElement.clientWidth - menu.offsetWidth - 8;
+    const maxY = document.documentElement.clientHeight - menu.offsetHeight - 8;
+    menu.style.left = Math.max(8, Math.min(e.clientX, maxX)) + window.scrollX + 'px';
+    menu.style.top = Math.max(8, Math.min(e.clientY, maxY)) + window.scrollY + 'px';
+    items[0].focus({ preventScroll: true });
+  });
+
+  items.forEach((item) => item.addEventListener('click', () => {
+    document.getElementById('context-result').textContent = item.textContent;
+    closeMenu();
+    area.focus({ preventScroll: true });
+  }));
+
+  menu.addEventListener('contextmenu', (e) => e.preventDefault());
+  ['click', 'contextmenu'].forEach((type) => document.addEventListener(type, (e) => {
+    if (!menu.contains(e.target) && !(type === 'contextmenu' && area.contains(e.target))) closeMenu();
+  }));
+
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') {
+      closeMenu();
+      area.focus({ preventScroll: true });
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+    }
+  });
+</script>
+<%- include('../partials/footer') %>

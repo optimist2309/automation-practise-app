@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Automation Practise App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <a href="/" class="brand" id="brand-link" data-testid="brand-link">🧪 Automation Practise</a>
+  <nav class="topnav" id="top-nav">
+    <a href="/" id="nav-home" data-testid="nav-home">Home</a>
+    <% if (currentUser) { %>
+      <a href="/dashboard" id="nav-dashboard" data-testid="nav-dashboard">Dashboard</a>
+      <span class="user-chip" id="logged-in-user" data-testid="logged-in-user"><%= currentUser.email %></span>
+      <form action="/logout" method="post" class="inline-form">
+        <button type="submit" class="btn btn-small btn-outline" id="logout-btn" data-testid="logout-btn">Logout</button>
+      </form>
+    <% } else { %>
+      <a href="/login" id="nav-login" data-testid="nav-login">Login</a>
+      <a href="/signup" class="btn btn-small" id="nav-signup" data-testid="nav-signup">Sign Up</a>
+    <% } %>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <% sections.forEach(function (section) { %>
+      <div class="sidebar-section accent-<%= section.name.toLowerCase() %>">
+        <h4><%= section.name %></h4>
+        <ul>
+          <% section.pages.forEach(function (p) { const href = '/elements/' + p.slug; %>
+            <li><a href="<%= href %>" id="menu-<%= p.slug %>" data-testid="menu-<%= p.slug %>" class="<%= currentPath === href ? 'active' : '' %>"><%= p.title %></a></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% }) %>
+  </aside>
+  <main class="content" id="main-content">
+    <% if (flash) { %>
+      <div class="alert alert-<%= flash.type %>" id="flash-message" data-testid="flash-message" role="alert"><%= flash.message %></div>
+    <% } %>

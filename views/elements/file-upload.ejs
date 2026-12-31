@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Upload to server (max 5 files, 5 MB each)</h3>
+  <% if (locals.error) { %>
+    <div class="alert alert-error" id="upload-error" data-testid="upload-error" role="alert"><%= error %></div>
+  <% } %>
+  <% if (locals.uploaded) { %>
+    <div class="alert alert-success" id="upload-success" data-testid="upload-success" role="status">
+      <strong>File(s) uploaded successfully!</strong>
+      <ul id="uploaded-files" data-testid="uploaded-files">
+        <% uploaded.forEach(function (f) { %>
+          <li class="uploaded-file" data-testid="uploaded-file"><%= f.name %> (<%= f.size %> bytes)</li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+  <form action="/elements/file-upload" method="post" enctype="multipart/form-data" id="upload-form" data-testid="upload-form">
+    <div class="field">
+      <label for="file-input">Choose file(s)</label>
+      <input type="file" id="file-input" name="files" data-testid="file-input" multiple>
+    </div>
+    <button type="submit" class="btn" id="upload-btn" data-testid="upload-btn">Upload</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Client-side preview (no server)</h3>
+  <input type="file" id="preview-input" data-testid="preview-input">
+  <p class="result">Selected file: <span id="preview-path" data-testid="preview-path">none</span></p>
+</div>
+
+<div class="card">
+  <h3>Drag-and-drop upload zone</h3>
+  <div class="drop-zone" id="drop-zone" data-testid="drop-zone">Drop files here</div>
+  <ul id="dropped-files" data-testid="dropped-files"></ul>
+</div>
+<script>
+  document.getElementById('preview-input').addEventListener('change', function () {
+    document.getElementById('preview-path').textContent = this.files[0] ? this.files[0].name : 'none';
+  });
+  const zone = document.getElementById('drop-zone');
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    zone.classList.remove('over');
+    const list = document.getElementById('dropped-files');
+    Array.from(e.dataTransfer.files).forEach((f) => {
+      const li = document.createElement('li');
+      li.textContent = f.name + ' (' + f.size + ' bytes)';
+      list.appendChild(li);
+    });
+  });
+</script>
+<%- include('../partials/footer') %>

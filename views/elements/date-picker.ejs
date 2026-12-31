@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="two-col">
+  <div class="card">
+    <h3>Native pickers</h3>
+    <div class="field"><label for="date-input">Date</label><input type="date" id="date-input" data-testid="date-input"></div>
+    <div class="field"><label for="time-input">Time</label><input type="time" id="time-input" data-testid="time-input"></div>
+    <div class="field"><label for="datetime-input">Date &amp; time</label><input type="datetime-local" id="datetime-input" data-testid="datetime-input"></div>
+    <div class="field"><label for="month-input">Month</label><input type="month" id="month-input" data-testid="month-input"></div>
+    <p class="result">Date value: <span id="date-result" data-testid="date-result">none</span></p>
+  </div>
+  <div class="card">
+    <h3>Custom calendar widget</h3>
+    <input type="text" id="custom-date" data-testid="custom-date" placeholder="DD/MM/YYYY" readonly>
+    <div class="calendar hidden" id="calendar" data-testid="calendar">
+      <div class="calendar-head">
+        <button type="button" id="prev-month" data-testid="prev-month">‹</button>
+        <span id="calendar-title" data-testid="calendar-title"></span>
+        <button type="button" id="next-month" data-testid="next-month">›</button>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('date-input').addEventListener('change', function () {
+    document.getElementById('date-result').textContent = this.value || 'none';
+  });
+
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const input = document.getElementById('custom-date');
+  const cal = document.getElementById('calendar');
+  let view = new Date();
+  view.setDate(1);
+
+  function render() {
+    document.getElementById('calendar-title').textContent = months[view.getMonth()] + ' ' + view.getFullYear();
+    const grid = document.getElementById('calendar-grid');
+    grid.innerHTML = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => '<span class="dow">' + d + '</span>').join('');
+    for (let i = 0; i < view.getDay(); i++) grid.insertAdjacentHTML('beforeend', '<span></span>');
+    const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= days; d++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day';
+      b.textContent = d;
+      b.dataset.testid = 'day-' + d;
+      b.addEventListener('click', () => {
+        input.value = String(d).padStart(2, '0') + '/' + String(view.getMonth() + 1).padStart(2, '0') + '/' + view.getFullYear();
+        cal.classList.add('hidden');
+      });
+      grid.appendChild(b);
+    }
+  }
+  input.addEventListener('click', () => { cal.classList.toggle('hidden'); render(); });
+  document.getElementById('prev-month').addEventListener('click', () => { view.setMonth(view.getMonth() - 1); render(); });
+  document.getElementById('next-month').addEventListener('click', () => { view.setMonth(view.getMonth() + 1); render(); });
+</script>
+<%- include('../partials/footer') %>

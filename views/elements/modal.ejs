@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <div class="button-row">
+    <button class="btn" id="showSmallModal" data-testid="showSmallModal">Small modal</button>
+    <button class="btn" id="showLargeModal" data-testid="showLargeModal">Large modal</button>
+    <button class="btn" id="showNativeDialog" data-testid="showNativeDialog">Native &lt;dialog&gt;</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="smallModal" data-testid="smallModal" role="dialog" aria-modal="true" aria-labelledby="smallModalTitle">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3 id="smallModalTitle">Small Modal</h3><button class="close-x" data-close aria-label="Close" id="closeSmallModalX">×</button></div>
+    <p id="smallModalBody" data-testid="smallModalBody">This is a small modal. It has very little content.</p>
+    <button class="btn" data-close id="closeSmallModal" data-testid="closeSmallModal">Close</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="largeModal" data-testid="largeModal" role="dialog" aria-modal="true" aria-labelledby="largeModalTitle">
+  <div class="modal modal-lg">
+    <div class="modal-head"><h3 id="largeModalTitle">Large Modal</h3><button class="close-x" data-close aria-label="Close" id="closeLargeModalX">×</button></div>
+    <p id="largeModalBody" data-testid="largeModalBody">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.</p>
+    <button class="btn" data-close id="closeLargeModal" data-testid="closeLargeModal">Close</button>
+  </div>
+</div>
+
+<dialog id="nativeDialog" data-testid="nativeDialog">
+  <form method="dialog">
+    <p>This is a native HTML dialog. Press Escape or click a button.</p>
+    <button class="btn" value="confirm" id="dialogConfirm" data-testid="dialogConfirm">Confirm</button>
+    <button class="btn btn-outline" value="cancel" id="dialogCancel" data-testid="dialogCancel">Cancel</button>
+  </form>
+</dialog>
+<p class="result" id="dialogResult" data-testid="dialogResult"></p>
+<script>
+  function bindModal(btnId, modalId) {
+    const modal = document.getElementById(modalId);
+    document.getElementById(btnId).addEventListener('click', () => modal.classList.remove('hidden'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.hasAttribute('data-close')) modal.classList.add('hidden');
+    });
+  }
+  bindModal('showSmallModal', 'smallModal');
+  bindModal('showLargeModal', 'largeModal');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+  });
+
+  const dialog = document.getElementById('nativeDialog');
+  document.getElementById('showNativeDialog').addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('close', () =>
+    (document.getElementById('dialogResult').textContent = 'Dialog closed with: ' + (dialog.returnValue || 'escape')));
+</script>
+<%- include('../partials/footer') %>

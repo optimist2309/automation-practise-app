@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <div class="button-row">
+    <button type="button" class="btn" id="doubleClickBtn" data-testid="doubleClickBtn">Double Click Me</button>
+    <button type="button" class="btn" id="rightClickBtn" data-testid="rightClickBtn">Right Click Me</button>
+    <button type="button" class="btn" id="clickMeBtn" data-testid="clickMeBtn">Click Me</button>
+  </div>
+  <p id="doubleClickMessage" data-testid="doubleClickMessage" class="result"></p>
+  <p id="rightClickMessage" data-testid="rightClickMessage" class="result"></p>
+  <p id="clickMessage" data-testid="clickMessage" class="result"></p>
+</div>
+
+<div class="card">
+  <h3>Button states</h3>
+  <div class="button-row">
+    <button type="button" class="btn" id="disabledBtn" data-testid="disabledBtn" disabled>Disabled button</button>
+    <button type="button" class="btn" id="enableAfterBtn" data-testid="enableAfterBtn" disabled>Enabled after 5 seconds</button>
+    <button type="button" class="btn" id="colorChangeBtn" data-testid="colorChangeBtn">Color changes after 5 seconds</button>
+    <button type="button" class="btn hidden" id="visibleAfterBtn" data-testid="visibleAfterBtn">Visible after 5 seconds</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Click counter</h3>
+  <button type="button" class="btn" id="counterBtn" data-testid="counterBtn">Increment</button>
+  <button type="button" class="btn btn-outline" id="resetCounterBtn" data-testid="resetCounterBtn">Reset</button>
+  <p class="result">Count: <span id="counterValue" data-testid="counterValue">0</span></p>
+</div>
+<script>
+  document.getElementById('doubleClickBtn').addEventListener('dblclick', () =>
+    (document.getElementById('doubleClickMessage').textContent = 'You have done a double click'));
+  document.getElementById('rightClickBtn').addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    document.getElementById('rightClickMessage').textContent = 'You have done a right click';
+  });
+  document.getElementById('clickMeBtn').addEventListener('click', () =>
+    (document.getElementById('clickMessage').textContent = 'You have done a dynamic click'));
+
+  setTimeout(() => {
+    document.getElementById('enableAfterBtn').disabled = false;
+    document.getElementById('colorChangeBtn').classList.add('btn-danger');
+    document.getElementById('visibleAfterBtn').classList.remove('hidden');
+  }, 5000);
+
+  let count = 0;
+  const counter = document.getElementById('counterValue');
+  document.getElementById('counterBtn').addEventListener('click', () => (counter.textContent = ++count));
+  document.getElementById('resetCounterBtn').addEventListener('click', () => (counter.textContent = count = 0));
+</script>
+<%- include('../partials/footer') %>

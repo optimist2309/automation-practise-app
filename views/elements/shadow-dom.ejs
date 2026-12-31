@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Open shadow root</h3>
+  <shadow-card id="shadow-host" data-testid="shadow-host"></shadow-card>
+</div>
+<div class="card">
+  <h3>Nested shadow roots</h3>
+  <outer-shadow id="outer-shadow-host" data-testid="outer-shadow-host"></outer-shadow>
+</div>
+<p class="muted">Selenium: <code>element.getShadowRoot()</code> · Playwright pierces open shadow DOM by default · Cypress: <code>.shadow()</code></p>
+<script>
+  class ShadowCard extends HTMLElement {
+    connectedCallback() {
+      const root = this.attachShadow({ mode: 'open' });
+      root.innerHTML = `
+        <style>input,button{padding:6px 10px;margin-right:6px;font:inherit}p{color:#4f46e5}</style>
+        <input type="text" id="shadow-input" data-testid="shadow-input" placeholder="I am inside shadow DOM">
+        <button id="shadow-button" data-testid="shadow-button">Shadow button</button>
+        <p id="shadow-result" data-testid="shadow-result"></p>`;
+      root.getElementById('shadow-button').addEventListener('click', () => {
+        root.getElementById('shadow-result').textContent = 'You typed: ' + (root.getElementById('shadow-input').value || '(nothing)');
+      });
+    }
+  }
+  class InnerShadow extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        '<p id="inner-text" data-testid="inner-text" style="color:#059669">I am in the inner (nested) shadow root</p>';
+    }
+  }
+  class OuterShadow extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        '<p id="outer-text" data-testid="outer-text">I am in the outer shadow root</p><inner-shadow id="inner-shadow-host"></inner-shadow>';
+    }
+  }
+  customElements.define('shadow-card', ShadowCard);
+  customElements.define('inner-shadow', InnerShadow);
+  customElements.define('outer-shadow', OuterShadow);
+</script>
+<%- include('../partials/footer') %>

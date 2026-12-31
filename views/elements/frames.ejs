@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="two-col">
+  <div class="card">
+    <h3>iFrame 1 (by id / name)</h3>
+    <iframe src="/frames/frame1" id="frame1" name="frame1" data-testid="frame1" title="Frame 1" width="100%" height="200"></iframe>
+  </div>
+  <div class="card">
+    <h3>iFrame 2 (by index)</h3>
+    <iframe src="/frames/frame2" id="frame2" name="frame2" data-testid="frame2" title="Frame 2" width="100%" height="200"></iframe>
+  </div>
+</div>
+<div class="card">
+  <h3>Nested iFrames (parent → child)</h3>
+  <iframe src="/frames/parent" id="parent-frame" name="parent-frame" data-testid="parent-frame" title="Parent frame" width="100%" height="230"></iframe>
+</div>
+<p id="outside-frame-text" data-testid="outside-frame-text">This text is outside all frames. Switch back to the default content to read it.</p>
+<%- include('../partials/footer') %>

@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Simple drag and drop</h3>
+  <div class="dnd-area">
+    <div class="draggable" id="draggable" data-testid="draggable" draggable="true">Drag me</div>
+    <div class="droppable" id="droppable" data-testid="droppable"><p id="droppable-text">Drop here</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Sortable list (drag to reorder)</h3>
+  <ul class="sortable" id="sortable-list" data-testid="sortable-list">
+    <% ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].forEach(function (item) { %>
+      <li draggable="true" id="item-<%= item.toLowerCase() %>" data-testid="item-<%= item.toLowerCase() %>"><%= item %></li>
+    <% }) %>
+  </ul>
+  <p class="result">Current order: <span id="sortable-order" data-testid="sortable-order">One, Two, Three, Four, Five, Six</span></p>
+</div>
+<script>
+  const draggable = document.getElementById('draggable');
+  const droppable = document.getElementById('droppable');
+  draggable.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', 'draggable'));
+  droppable.addEventListener('dragover', (e) => { e.preventDefault(); droppable.classList.add('over'); });
+  droppable.addEventListener('dragleave', () => droppable.classList.remove('over'));
+  droppable.addEventListener('drop', (e) => {
+    e.preventDefault();
+    droppable.classList.remove('over');
+    droppable.classList.add('dropped');
+    document.getElementById('droppable-text').textContent = 'Dropped!';
+  });
+
+  const list = document.getElementById('sortable-list');
+  let dragging = null;
+  list.addEventListener('dragstart', (e) => { dragging = e.target; e.target.classList.add('dragging'); });
+  list.addEventListener('dragend', (e) => {
+    e.target.classList.remove('dragging');
+    document.getElementById('sortable-order').textContent =
+      Array.from(list.children).map((li) => li.textContent.trim()).join(', ');
+  });
+  list.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const target = e.target.closest('li');
+    if (!target || target === dragging) return;
+    const rect = target.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    list.insertBefore(dragging, after ? target.nextSibling : target);
+  });
+</script>
+<%- include('../partials/footer') %>

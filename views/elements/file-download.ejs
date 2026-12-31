@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<%- include('../partials/page-head') %>
+<div class="card">
+  <h3>Server downloads (Content-Disposition: attachment)</h3>
+  <ul class="link-list">
+    <li><a href="/download/sample.txt" id="download-txt" data-testid="download-txt">sample.txt</a></li>
+    <li><a href="/download/sample.csv" id="download-csv" data-testid="download-csv">sample.csv</a></li>
+    <li><a href="/download/sample.json" id="download-json" data-testid="download-json">sample.json</a></li>
+  </ul>
+</div>
+<div class="card">
+  <h3>HTML5 download attribute</h3>
+  <a href="/files/sample.txt" download="renamed-sample.txt" class="btn" id="download-attr" data-testid="download-attr">Download as renamed-sample.txt</a>
+</div>
+<div class="card">
+  <h3>Generated in the browser</h3>
+  <textarea id="generate-text" data-testid="generate-text" rows="3" placeholder="Type content for your file"></textarea>
+  <button class="btn" id="generate-btn" data-testid="generate-btn">Generate &amp; download</button>
+</div>
+<script>
+  document.getElementById('generate-btn').addEventListener('click', () => {
+    const blob = new Blob([document.getElementById('generate-text').value], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'generated.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+</script>
+<%- include('../partials/footer') %>
