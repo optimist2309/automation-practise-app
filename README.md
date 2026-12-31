@@ -3,6 +3,7 @@
 A website for practising UI test automation that runs entirely on your own computer.
 Use it with Selenium, Playwright, Cypress, WebdriverIO or any other browser automation tool.
 
+[![Docker](https://github.com/optimist2309/automation-practise-app/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/optimist2309/automation-practise-app/actions/workflows/docker.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Node.js 18+](https://img.shields.io/badge/node-18%2B-green)
 ![Works offline](https://img.shields.io/badge/works-offline-orange)
@@ -13,13 +14,14 @@ Use it with Selenium, Playwright, Cypress, WebdriverIO or any other browser auto
 
 - **Works offline.** After the first install it needs no internet connection: no CDNs, no external APIs, no database.
 - **Stable.** It is your own copy, so there are no ads, outages or surprise redesigns to break your tests.
+- **Easy to start.** Run it with Node.js or with one Docker command.
 - **26 practice pages**, from simple text boxes to shadow DOM, nested iframes and dynamic waits.
 - **A real login flow** with sign-up, server-side validation, sessions and a protected page.
 - **Built for locators.** Elements have readable `id` and `data-testid` attributes. Hover over a card on the home page to see its locator.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 18 or newer.
+You need [Node.js](https://nodejs.org) 18 or newer. Prefer Docker? See [Run it with Docker](#run-it-with-docker).
 
 ```bash
 git clone https://github.com/optimist2309/automation-practise-app.git
@@ -34,7 +36,31 @@ Open **http://localhost:3000** and log in with the demo account:
 |---|---|
 | `testuser@example.com` | `Test@1234` |
 
+## Run it with Docker
+
+If you have [Docker](https://docs.docker.com/get-docker/), you don't need Node.js. From the project folder:
+
+```bash
+docker compose up -d
+```
+
+Open **http://localhost:3000**. The first run downloads what it needs, and later runs work offline.
+
+| Task | Command |
+|---|---|
+| Use another port | `PORT=4000 docker compose up -d` |
+| See the logs | `docker compose logs -f` |
+| Stop the app and keep its data | `docker compose down` |
+| Stop the app and delete all accounts and uploads | `docker compose down -v` |
+| Rebuild after changing or updating the code | `docker compose up -d --build` |
+
+In Windows PowerShell, set the port first: `$env:PORT=4000; docker compose up -d`.
+
+If your browser also runs in a container, such as Selenium Grid, `localhost` means that container. With Docker Desktop, use `http://host.docker.internal:3000` in your tests instead.
+
 ## Run it offline
+
+These steps are for running with Node.js.
 
 **On the same computer:** you only need the internet for `git clone` and `npm install`. After that, `npm start` works without a connection.
 
@@ -160,7 +186,7 @@ def test_choose_delete_from_context_menu():
 
 ## Configuration
 
-Both settings are optional environment variables.
+Both settings are optional environment variables, and both work with Node.js and Docker.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -174,7 +200,7 @@ PORT=4000 npm start                  # macOS and Linux
 $env:PORT=4000; npm start            # Windows PowerShell
 ```
 
-**Reset the data:** stop the app, delete `data/users.json` and start it again. The demo account is created again automatically. Uploaded files are kept in `uploads/` and can be deleted at any time.
+**Reset the data:** with Docker, run `docker compose down -v`. Without it, stop the app, delete `data/users.json` and start it again. The demo account is created again automatically. Uploaded files are kept in `uploads/` and can be deleted at any time.
 
 ## Project structure
 
@@ -187,6 +213,7 @@ src/routes/auth.js       sign-up, login, logout, dashboard
 src/routes/elements.js   practice pages, uploads, downloads, helper endpoints
 views/                   EJS templates
 public/                  CSS, images and sample files
+Dockerfile, compose.yaml Docker setup
 ```
 
 Built with Express 5, EJS, express-session, bcryptjs and multer. The browser code is plain JavaScript, so there is no build step.

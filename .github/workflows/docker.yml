@@ -1,0 +1,61 @@
+name: Docker
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 90
+
+      - name: Image has no local data and runs as a normal user
+        run: |
+          test "$(docker compose exec -T app whoami)" = node
+          test -z "$(docker run --rm automation-practise-app ls data uploads | grep -v ':$' | tr -d '[:space:]')"
+
+      - name: Sign up, log in and upload a file
+        run: |
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' "$APP/signup" \
+            -d firstName=Docker -d lastName=Test -d gender=other -d country=India -d terms=on \
+            --data-urlencode email=docker@example.com \
+            --data-urlencode password=Test@1234 --data-urlencode confirmPassword=Test@1234)" = "$APP/login"
+          echo hello > upload.txt
+          test "$(curl -s -o /dev/null -w '%{http_code}' -F files=@upload.txt "$APP/elements/file-upload")" = 200
+          docker compose exec -T app ls uploads | grep upload.txt
+
+      - name: Stops quickly
+        run: |
+          start=$(date +%s)
+          docker compose down
+          test $(( $(date +%s) - start )) -lt 8
+
+      - name: Accounts and uploads survive a restart, on another port
+        run: |
+          PORT=4000 docker compose up -d --wait --wait-timeout 90
+          for email in docker@example.com testuser@example.com; do
+            test "$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost:4000/login \
+              --data-urlencode "email=$email" --data-urlencode password=Test@1234)" = http://localhost:4000/dashboard
+          done
+          docker compose exec -T app ls uploads | grep upload.txt
+
+      - name: down -v deletes the data
+        run: |
+          docker compose down -v
+          docker compose up -d --wait --wait-timeout 90
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$APP/login" \
+            --data-urlencode email=docker@example.com --data-urlencode password=Test@1234)" = 401
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs

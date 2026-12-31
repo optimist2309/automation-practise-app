@@ -1,0 +1,9 @@
+# Ignore everything, then allow only what the Dockerfile copies.
+*
+!package.json
+!package-lock.json
+!index.js
+!src
+!views
+!public
+**/.DS_Store

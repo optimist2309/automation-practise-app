@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: automation-practise-app
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    volumes:
+      - data:/app/data
+      - uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  data:
+  uploads:
